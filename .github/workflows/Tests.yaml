@@ -49,10 +49,13 @@ jobs:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  test-reader-only:
+  test-build-option:
     runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        build_option: ["LIBZIM_WITHOUT_WRITER", "LIBZIM_WITHOUT_XAPIAN"]
     env:
-      LIBZIM_WITHOUT_WRITER: "1"
+      ${{ matrix.build_option }}: "1"
 
     steps:
       - uses: actions/checkout@v7

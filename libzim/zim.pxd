@@ -91,23 +91,24 @@ cdef extern from "writer_headers.h" namespace "zim::writer":
         void addIllustration(unsigned int size, string content) except + nogil
         void addIllustration(const IllustrationInfo& ii, string content) except + nogil
 
-cdef extern from "zim/search.h" namespace "zim":
-    cdef cppclass Query:
-        Query()
-        Query& setQuery(string query)
-        Query& setGeorange(float latitude, float longitude, float distance)
+IF not LIBZIM_WITHOUT_XAPIAN:
+    cdef extern from "zim/search.h" namespace "zim":
+        cdef cppclass Query:
+            Query()
+            Query& setQuery(string query)
+            Query& setGeorange(float latitude, float longitude, float distance)
 
 
-cdef extern from "zim/search_iterator.h" namespace "zim":
-    cdef cppclass SearchIterator:
-        SearchIterator()
-        SearchIterator operator++()
-        bint operator==(SearchIterator)
-        bint operator!=(SearchIterator)
-        string getPath()
-        string getTitle()
-        string getSnippet()
-        int getFileIndex()
+    cdef extern from "zim/search_iterator.h" namespace "zim":
+        cdef cppclass SearchIterator:
+            SearchIterator()
+            SearchIterator operator++()
+            bint operator==(SearchIterator)
+            bint operator!=(SearchIterator)
+            string getPath()
+            string getTitle()
+            string getSnippet()
+            int getFileIndex()
 
 
 # Import the python wrappers (ObjWrapper) from libwrapper.
@@ -250,50 +251,53 @@ cdef extern from "libwrapper.h" namespace "wrapper":
         uint64_t getDirentCacheCurrentSize() except +
         void setDirentCacheMaxSize(uint64_t nbDirents) except +
 
-    cdef cppclass Searcher:
-        Searcher()
-        Searcher(const Archive& archive) except +
-        void addArchive(const Archive& archive) except +
-        setVerbose(bool verbose)
-        Search search(Query query) except +
 
-    cdef cppclass Search:
-        int getEstimatedMatches() except +
-        SearchResultSet getResults(int start, int count) except +
+IF not LIBZIM_WITHOUT_XAPIAN:
+    cdef extern from "libwrapper.h" namespace "wrapper":
+        cdef cppclass Searcher:
+            Searcher()
+            Searcher(const Archive& archive) except +
+            void addArchive(const Archive& archive) except +
+            setVerbose(bool verbose)
+            Search search(Query query) except +
 
-    cdef cppclass SearchResultSet:
-        SearchIterator begin()
-        SearchIterator end()
-        int size()
+        cdef cppclass Search:
+            int getEstimatedMatches() except +
+            SearchResultSet getResults(int start, int count) except +
 
-    cdef cppclass SuggestionItem:
-        string getPath()
-        string getTitle()
-        string getSnippet()
-        bool hasSnippet()
+        cdef cppclass SearchResultSet:
+            SearchIterator begin()
+            SearchIterator end()
+            int size()
 
-    cdef cppclass SuggestionIterator:
-        SuggestionIterator()
-        SuggestionIterator operator++()
-        bint operator==(SuggestionIterator)
-        bint operator!=(SuggestionIterator)
-        SuggestionItem getSuggestionItem()
-        Entry getEntry()
+        cdef cppclass SuggestionItem:
+            string getPath()
+            string getTitle()
+            string getSnippet()
+            bool hasSnippet()
 
-    cdef cppclass SuggestionSearcher:
-        SuggestionSearcher()
-        SuggestionSearcher(const Archive& archive) except +
-        setVerbose(bool verbose)
-        SuggestionSearch suggest(string query) except +
+        cdef cppclass SuggestionIterator:
+            SuggestionIterator()
+            SuggestionIterator operator++()
+            bint operator==(SuggestionIterator)
+            bint operator!=(SuggestionIterator)
+            SuggestionItem getSuggestionItem()
+            Entry getEntry()
 
-    cdef cppclass SuggestionSearch:
-        int getEstimatedMatches() except +
-        SuggestionResultSet getResults(int start, int count) except +
+        cdef cppclass SuggestionSearcher:
+            SuggestionSearcher()
+            SuggestionSearcher(const Archive& archive) except +
+            setVerbose(bool verbose)
+            SuggestionSearch suggest(string query) except +
 
-    cdef cppclass SuggestionResultSet:
-        SuggestionIterator begin()
-        SuggestionIterator end()
-        int size()
+        cdef cppclass SuggestionSearch:
+            int getEstimatedMatches() except +
+            SuggestionResultSet getResults(int start, int count) except +
+
+        cdef cppclass SuggestionResultSet:
+            SuggestionIterator begin()
+            SuggestionIterator end()
+            int size()
 
 cdef extern from "zim/version.h" namespace "zim":
     cdef vector[pair[string, string]] getVersions()

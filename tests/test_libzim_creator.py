@@ -32,13 +32,23 @@ from libzim.illustration import (  # pyright: ignore [reportMissingModuleSource]
     IllustrationInfo,
 )
 from libzim.reader import Archive  # pyright: ignore [reportMissingModuleSource]
-from libzim.search import (  # pyright: ignore [reportMissingModuleSource]
-    Query,
-    Searcher,
-    SearchResult,
-)
-from libzim.suggestion import (  # pyright: ignore [reportMissingModuleSource]
-    SuggestionSearcher,
+
+try:
+    from libzim.search import (  # pyright: ignore [reportMissingModuleSource]
+        Query,
+        Searcher,
+        SearchResult,
+    )
+    from libzim.suggestion import (  # pyright: ignore [reportMissingModuleSource]
+        SuggestionSearcher,
+    )
+
+    HAS_XAPIAN = True
+except ImportError:
+    HAS_XAPIAN = False
+
+skip_if_no_xapian = pytest.mark.skipif(
+    not HAS_XAPIAN, reason="libzim doesn't have xapian"
 )
 
 HOME_PATH = "lorem_ipsum"
@@ -228,6 +238,7 @@ def test_creator_clustersize(fpath, cluster_size, lipsum_item):
         c.add_item(lipsum_item)
 
 
+@skip_if_no_xapian
 @pytest.mark.parametrize(
     "indexing, language, expected",
     [
@@ -535,6 +546,7 @@ def test_creator_metadata_overwrite(fpath, lipsum_item, favicon_data_48):
     assert zim.get_metadata("Key").decode("UTF-8") == "first"
 
 
+@skip_if_no_xapian
 def test_creator_redirection(fpath, lipsum_item):
     # ensure we can't add if not started
     c = Creator(fpath)
@@ -779,6 +791,7 @@ def test_hints_values(fpath):
             )
 
 
+@skip_if_no_xapian
 @pytest.mark.parametrize(
     "index_data, custom_content, search_expected",
     [
@@ -836,6 +849,7 @@ def test_indexdata_interface():
     assert default_id.get_geoposition() is None
 
 
+@skip_if_no_xapian
 def test_indexdata_geoposition(fpath, lipsum):
     item = StaticItem(path=HOME_PATH + "geo", content=lipsum, mimetype="text/html")
 
@@ -993,6 +1007,7 @@ def test_creator_badfilename(tmpdir):
         Creator(tmpdir / "test/test.zim")
 
 
+@skip_if_no_xapian
 def test_accented_search_from_libzim(fpath):
     """copy of libzim accented search test
 
@@ -1081,6 +1096,7 @@ def test_get_entry_by_title_utf8(fpath):
         zim.get_entry_by_title("Non Existent Title 🔍")
 
 
+@skip_if_no_xapian
 def test_multi_archive_search_and_snippets(tmpdir):
     p1 = pathlib.Path(tmpdir / "multi1.zim")
     p2 = pathlib.Path(tmpdir / "multi2.zim")
