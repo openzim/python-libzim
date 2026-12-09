@@ -20,12 +20,21 @@ from libzim.reader import (  # pyright: ignore [reportMissingModuleSource]
     get_cluster_cache_max_size,
     set_cluster_cache_max_size,
 )
-from libzim.search import Query, Searcher  # pyright: ignore [reportMissingModuleSource]
-from libzim.suggestion import (  # pyright: ignore [reportMissingModuleSource]
-    SuggestionResultSet,
-    SuggestionSearch,
-    SuggestionSearcher,
-)
+
+try:
+    from libzim.search import (
+        Query,
+        Searcher,
+    )  # pyright: ignore [reportMissingModuleSource]
+    from libzim.suggestion import (  # pyright: ignore [reportMissingModuleSource]
+        SuggestionResultSet,
+        SuggestionSearch,
+        SuggestionSearcher,
+    )
+
+    HAS_XAPIAN = True
+except ImportError:
+    HAS_XAPIAN = False
 
 # expected data for tests ZIMs (see `all_zims`)
 ZIMS_DATA = {
@@ -257,6 +266,9 @@ ZIMS_DATA = {
 skip_if_offline = pytest.mark.skipif(
     bool(os.getenv("OFFLINE")), reason="OFFLINE environ requested offline-only"
 )
+skip_if_no_xapian = pytest.mark.skipif(
+    not HAS_XAPIAN, reason="libzim doesn't have xapian"
+)
 
 
 def get_pytest_param(name, *fields):
@@ -451,6 +463,7 @@ def test_reader_checksum(all_zims, filename, has_checksum, is_valid):
 
 
 @skip_if_offline
+@skip_if_no_xapian
 @pytest.mark.parametrize(
     *parametrize_for(
         [

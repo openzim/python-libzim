@@ -36,6 +36,7 @@ class Config:
     use_system_libzim: bool = bool(os.getenv("USE_SYSTEM_LIBZIM") or False)
     download_libzim: bool = not bool(os.getenv("DONT_DOWNLOAD_LIBZIM") or False)
     without_writer: bool = bool(os.getenv("LIBZIM_WITHOUT_WRITER") or False)
+    without_xapian: bool = bool(os.getenv("LIBZIM_WITHOUT_XAPIAN") or False)
 
     # toggle profiling for coverage report in Cython
     profiling: bool = os.getenv("PROFILE", "0") == "1"
@@ -432,6 +433,10 @@ def get_cython_extension() -> list[Extension]:
         define_macros.append(("LIBZIM_WITHOUT_WRITER", "1"))
         print("Building without writer support.")
     compile_time_env["LIBZIM_WITHOUT_WRITER"] = int(config.without_writer)
+    if config.without_xapian:
+        define_macros.append(("LIBZIM_WITHOUT_XAPIAN", "1"))
+        print("Building without xapian support.")
+    compile_time_env["LIBZIM_WITHOUT_XAPIAN"] = int(config.without_xapian)
 
     if config.profiling:
         define_macros += [

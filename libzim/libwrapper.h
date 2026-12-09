@@ -27,13 +27,16 @@
 #include <zim/entry.h>
 #include <zim/item.h>
 #include <zim/illustration.h>
-#include <zim/search.h>
-#include <zim/suggestion.h>
 #include <zim/zim_config.h>
 
 #ifndef LIBZIM_WITHOUT_WRITER
 #include <zim/writer/item.h>
 #include <zim/writer/contentProvider.h>
+#endif
+
+#ifndef LIBZIM_WITHOUT_XAPIAN
+#include <zim/search.h>
+#include <zim/suggestion.h>
 #endif
 
 struct _object;
@@ -224,6 +227,7 @@ class Archive : public Wrapper<zim::Archive>
     FORWARD(void, setDirentCacheMaxSize)
 };
 
+#ifndef LIBZIM_WITHOUT_XAPIAN
 class SearchResultSet : public Wrapper<zim::SearchResultSet>
 {
   public:
@@ -329,6 +333,7 @@ class SuggestionSearcher : public Wrapper<zim::SuggestionSearcher>
     FORWARD(void, setVerbose)
     FORWARD(wrapper::SuggestionSearch, suggest)
 };
+#endif // LIBZIM_WITHOUT_XAPIAN
 } // namespace wrapper
 #undef FORWARD
 
