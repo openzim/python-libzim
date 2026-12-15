@@ -101,8 +101,9 @@ jobs:
     needs: [build_wheels, build_sdist]
     runs-on: ubuntu-latest
     environment: release
+    permissions:
+      id-token: write
     steps:
-      # retrieve all artifacts
       - uses: actions/download-artifact@v8
         with:
           name: sdist
@@ -121,9 +122,3 @@ jobs:
           path: dist
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
-        with:
-          user: __token__
-          # password: ${{ secrets.PYPI_TEST_API_TOKEN }}
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          # uncomment for test
-          # repository_url: https://test.pypi.org/legacy/
